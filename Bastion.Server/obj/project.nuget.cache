@@ -1,13 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "6W3oXg5D3V0=",
-  "success": false,
+  "dgSpecHash": "AOBjGV2jyXA=",
+  "success": true,
   "projectFilePath": "/home/matthew/Bastion/Bastion.Server/Bastion.Server.csproj",
   "expectedPackageFiles": [
     "/home/matthew/.nuget/packages/bcrypt.net-next/4.2.0/bcrypt.net-next.4.2.0.nupkg.sha512",
     "/home/matthew/.nuget/packages/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg.sha512",
     "/home/matthew/.nuget/packages/microsoft.aspnetcore.authentication.jwtbearer/10.0.15/microsoft.aspnetcore.authentication.jwtbearer.10.0.15.nupkg.sha512",
-    "/home/matthew/.nuget/packages/microsoft.aspnetcore.openapi/10.0.14/microsoft.aspnetcore.openapi.10.0.14.nupkg.sha512",
     "/home/matthew/.nuget/packages/microsoft.bcl.cryptography/10.0.2/microsoft.bcl.cryptography.10.0.2.nupkg.sha512",
     "/home/matthew/.nuget/packages/microsoft.build.framework/18.0.2/microsoft.build.framework.18.0.2.nupkg.sha512",
     "/home/matthew/.nuget/packages/microsoft.codeanalysis.analyzers/3.11.0/microsoft.codeanalysis.analyzers.3.11.0.nupkg.sha512",
@@ -32,6 +31,7 @@
     "/home/matthew/.nuget/packages/microsoft.identitymodel.protocols/8.19.2/microsoft.identitymodel.protocols.8.19.2.nupkg.sha512",
     "/home/matthew/.nuget/packages/microsoft.identitymodel.protocols.openidconnect/8.19.2/microsoft.identitymodel.protocols.openidconnect.8.19.2.nupkg.sha512",
     "/home/matthew/.nuget/packages/microsoft.identitymodel.tokens/8.19.2/microsoft.identitymodel.tokens.8.19.2.nupkg.sha512",
+    "/home/matthew/.nuget/packages/microsoft.openapi/3.11.0/microsoft.openapi.3.11.0.nupkg.sha512",
     "/home/matthew/.nuget/packages/microsoft.visualstudio.solutionpersistence/1.0.52/microsoft.visualstudio.solutionpersistence.1.0.52.nupkg.sha512",
     "/home/matthew/.nuget/packages/mono.texttemplating/3.0.0/mono.texttemplating.3.0.0.nupkg.sha512",
     "/home/matthew/.nuget/packages/newtonsoft.json/13.0.4/newtonsoft.json.13.0.4.nupkg.sha512",
@@ -52,17 +52,5 @@
     "/home/matthew/.nuget/packages/system.composition.typedparts/9.0.0/system.composition.typedparts.9.0.0.nupkg.sha512",
     "/home/matthew/.nuget/packages/system.identitymodel.tokens.jwt/8.19.2/system.identitymodel.tokens.jwt.8.19.2.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1107",
-      "level": "Error",
-      "message": "Version conflict detected for Microsoft.OpenApi. Install/reference Microsoft.OpenApi 3.11.0 directly to project Bastion.Server to resolve this issue. \n Bastion.Server -> Swashbuckle.AspNetCore 11.0.0 -> Swashbuckle.AspNetCore.Swagger 11.0.0 -> Microsoft.OpenApi (>= 3.11.0) \n Bastion.Server -> Microsoft.AspNetCore.OpenApi 10.0.14 -> Microsoft.OpenApi (>= 2.12.2 && < 3.0.0).",
-      "projectPath": "/home/matthew/Bastion/Bastion.Server/Bastion.Server.csproj",
-      "filePath": "/home/matthew/Bastion/Bastion.Server/Bastion.Server.csproj",
-      "libraryId": "Microsoft.OpenApi",
-      "targetGraphs": [
-        "net10.0"
-      ]
-    }
-  ]
+  "logs": []
 }
