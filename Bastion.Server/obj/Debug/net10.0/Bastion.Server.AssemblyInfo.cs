@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Bastion.Server")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9cf951f55fc55ff59f23f3b92e39aad2fa6eb8b8")]
 [assembly: System.Reflection.AssemblyProductAttribute("Bastion.Server")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Bastion.Server")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
