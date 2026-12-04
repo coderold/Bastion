@@ -7,7 +7,7 @@ review. Run this checklist in Unity 2022.3 LTS or newer when you first import it
 
 1. Start the server locally (`Bastion.Server`, see root README) or use your deployed URL.
 2. In Unity: Package Manager > Add package from git URL / disk > this repo's
-   `Packages/com.yourname.bastion` folder.
+   `Packages/com.coderold.bastion` folder.
 3. Import the sample (Package Manager > Samples > Import).
 4. Open `Window > Bastion > Server Setup`, paste the server URL and the API key
    (the same value the server was started with), click **Check Server Health**

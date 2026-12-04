@@ -24,7 +24,7 @@ Leaderboard scores only overwrite when the new score is **higher**. Cloud save i
 Requires .NET 10 SDK.
 
 ```bash
-git clone https://github.com/yourname/Bastion.git
+git clone https://github.com/coderold/Bastion.git
 cd Bastion/Bastion.Server
 
 # generate real secrets (never ship the placeholders)
@@ -80,7 +80,7 @@ or env vars `DATABASE__PROVIDER=SqlServer` + `ConnectionStrings__SqlServer=...`.
 
 ## Unity setup
 
-1. Package Manager → **Add package from git URL** (or from disk): `Packages/com.yourname.bastion`.
+1. Package Manager → **Add package from git URL** (or from disk): `Packages/com.coderold.bastion`.
 2. Import the **sample** (Package Manager → Samples → Import) — you get a demo scene and a `BastionConfig` asset.
 3. **Window → Bastion → Server Setup**: server URL + API key (from your local `APIKEY` env or the Render dashboard), check health, save.
 4. Open the imported `DemoScene`, press Play: guest sign-in → score submit → top 10 → rank → save round-trip, all logged to the console.
@@ -97,7 +97,7 @@ var top = await client.GetTopAsync("main", 10);
 var save = await client.GetAsync<PlayerSave>();
 ```
 
-Errors surface as `BastionException` with a typed `BastionErrorType`. Minimum Unity version: 2022.3 LTS. The full manual QA checklist is in `Packages/com.yourname.bastion/Samples~/ManualTestChecklist.md`.
+Errors surface as `BastionException` with a typed `BastionErrorType`. Minimum Unity version: 2022.3 LTS. The full manual QA checklist is in `Packages/com.coderold.bastion/Samples~/ManualTestChecklist.md`.
 
 ## Security notes
 
@@ -119,7 +119,7 @@ dotnet build Bastion.slnx
 dotnet test Bastion.Server.Tests   # WebApplicationFactory + SQLite
 ```
 
-Layout: `Bastion.Server/` (API), `Bastion.Server.Tests/` (integration tests), `Packages/com.yourname.bastion/` (Unity SDK).
+Layout: `Bastion.Server/` (API), `Bastion.Server.Tests/` (integration tests), `Packages/com.coderold.bastion/` (Unity SDK).
 
 ## License & support
 
