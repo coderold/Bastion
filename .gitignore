@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 *.db
 *.db-shm
 *.db-wal
+
+# Unity packages (Bastion SDK) — must not be caught by the NuGet Packages rule
+!Packages/
+!Packages/**
