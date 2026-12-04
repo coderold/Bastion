@@ -13,6 +13,10 @@ RUN dotnet publish -c Release -o /app --no-restore
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
+# curl for the container healthcheck (not present in the base image).
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 # SQLite database lives here when the default provider is used.
 # Mount a volume (or a Render disk) at /app/data to persist it.
 RUN mkdir -p /app/data
