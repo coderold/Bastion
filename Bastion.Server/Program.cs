@@ -1,5 +1,6 @@
 using System.Text;
 using Bastion.Server.Data;
+using Bastion.Server.Endpoints;
 using Bastion.Server.Middleware;
 using Bastion.Server.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -83,6 +84,15 @@ app.UseMiddleware<ApiKeyMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Apply pending migrations on boot (dev + single-instance deploys).
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<BastionDbContext>();
+    await db.Database.MigrateAsync();
+}
+
+app.MapAuthEndpoints();
 
 // Health: used by deployment platforms and the Unity setup wizard.
 // No API key required, verifies the database connection too.

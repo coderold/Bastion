@@ -1,6 +1,37 @@
 @Bastion.Server_HostAddress = http://localhost:5258
+@ApiKey = b0a122f924ed252adea643439edba95b882779996c264b63
 
-GET {{Bastion.Server_HostAddress}}/weatherforecast/
-Accept: application/json
+### Health (no API key)
+GET {{Bastion.Server_HostAddress}}/health
+
+### Register
+POST {{Bastion.Server_HostAddress}}/api/auth/register
+X-Api-Key: {{ApiKey}}
+Content-Type: application/json
+
+{
+  "email": "player@example.com",
+  "password": "supersecret1",
+  "displayName": "Player One"
+}
+
+### Login
+POST {{Bastion.Server_HostAddress}}/api/auth/login
+X-Api-Key: {{ApiKey}}
+Content-Type: application/json
+
+{
+  "email": "player@example.com",
+  "password": "supersecret1"
+}
+
+### Guest (same deviceId returns the same user)
+POST {{Bastion.Server_HostAddress}}/api/auth/guest
+X-Api-Key: {{ApiKey}}
+Content-Type: application/json
+
+{
+  "deviceId": "my-device-123"
+}
 
 ###
