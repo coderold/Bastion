@@ -1,126 +1,132 @@
 # Bastion
 
-A free, open-source, self-hostable backend starter kit for Unity games: **auth, a leaderboard, and cloud save**, and nothing else. You deploy your own copy — there is no centrally-hosted Bastion service, no telemetry, no multi-tenancy. One deployment = one game.
+A free, MIT-licensed backend you host yourself for your Unity game: **accounts, a leaderboard, and cloud save**. No central service, no telemetry, no accounts with us. You run the server, you own the data, one deployment serves one game.
 
-- **Server:** ASP.NET Core 10 minimal API, EF Core (SQLite by default, SQL Server switch), BCrypt, JWT
-- **Client:** Unity UPM package (`Bastion.Auth` / `Bastion.Leaderboard` / `Bastion.Save`), UnityWebRequest + Newtonsoft, Task-based async
-- **License:** MIT, with an optional donation link
+```
+Unity game  ──X-Api-Key──▶  your Bastion server  ──▶  SQLite or SQL Server
+```
 
-## What you get
+- **Server**: ASP.NET Core 10 minimal API, EF Core, BCrypt, JWT
+- **Client**: Unity package (`com.coderold.bastion`), UnityWebRequest + Newtonsoft, Task-based async
+- **Minimum Unity**: 2022.3 LTS
 
-| Feature | Endpoints |
-|---|---|
-| Auth (API key only) | `POST /api/auth/register`, `/login`, `/guest` |
-| Leaderboard (API key + JWT) | `POST /api/leaderboard/{boardId}/submit`, `GET .../top?count=10`, `GET .../rank` |
-| Cloud save (API key + JWT) | `PUT /api/save`, `GET /api/save` |
-| Health (open) | `GET /health` |
+## The API
 
-Every request needs a valid `X-Api-Key` header (app-level), everything player-specific additionally needs `Authorization: Bearer <JWT>`. Full contract and schemas in Swagger (`/swagger` in dev).
+| Area | Endpoints | Auth |
+|---|---|---|
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/guest` | API key |
+| Leaderboard | `POST /api/leaderboard/{boardId}/submit`, `GET /api/leaderboard/{boardId}/top?count=10`, `GET /api/leaderboard/{boardId}/rank` | API key + JWT |
+| Cloud save | `PUT /api/save`, `GET /api/save` | API key + JWT |
+| Health | `GET /health` | none |
 
-Leaderboard scores only overwrite when the new score is **higher**. Cloud save is **one JSON slot per player, last-write-wins** — see Known limitations.
+Every request except `/health` carries an `X-Api-Key` header (proves the request came from your game). Player-specific requests also carry `Authorization: Bearer <JWT>` from sign-in. Swagger UI documents the full contract at `/swagger` in Development; you can also drive every endpoint by hand from `Bastion.Server/Bastion.Server.http`.
 
-## Path 1: Run locally (fastest)
+Leaderboard rules: a submitted score only overwrites your existing entry when it is **higher**. Cloud save rules: **one JSON blob per player, last write wins** (see [Known limitations](#known-limitations)).
 
-Requires .NET 10 SDK.
+## Deploy it
+
+### Locally
+
+Requires the .NET 10 SDK.
 
 ```bash
 git clone https://github.com/coderold/Bastion.git
 cd Bastion/Bastion.Server
 
-# generate real secrets (never ship the placeholders)
+# generate real secrets — never ship the placeholders
 export JWT__SECRET=$(openssl rand -hex 24)
 export APIKEY=$(openssl rand -hex 24)
 
 dotnet run
 ```
 
-The server listens on http://localhost:5258 (see `Properties/launchSettings.json`), creates and migrates `bastion.db` on boot, and Swagger is available in Development. Exercise all endpoints from `Bastion.Server.http`.
+The server listens on http://localhost:5258, creates and migrates `bastion.db` on boot, and runs the schema check automatically. The shipped dev secrets in `appsettings.Development.json` are for local play only; in Production the server refuses to start while `Jwt:Secret` or `ApiKey` still equals a placeholder value.
 
-> The dev secrets in `appsettings.Development.json` are for local development only. The server refuses to start in Production while `Jwt:Secret`/`ApiKey` are the shipped placeholders.
-
-## Path 2: Docker
+### Docker
 
 ```bash
 cd Bastion/Bastion.Server
 export JWT_SECRET=$(openssl rand -hex 24)
 export APIKEY=$(openssl rand -hex 24)
 docker compose up
-# -> http://localhost:8080/health
+# health: http://localhost:8080/health
 ```
 
-SQLite data persists in the `bastion-data` volume. For the optional SQL Server path:
+SQLite data survives container restarts in the `bastion-data` volume.
 
-```bash
-export MSSQL_SA_PASSWORD='YourStr0ng!Passw0rd'
-docker compose --profile mssql up
-```
+### Render (one click)
 
-then set, on the `bastion` service: `DATABASE__PROVIDER=SqlServer` and
-`ConnectionStrings__SqlServer=Server=localhost,1433;Database=bastion;User Id=sa;Password=...;TrustServerCertificate=True`.
-The SQL Server schema is created on first boot.
+1. Fork this repo.
+2. Render dashboard → **New → Blueprint** → select your fork (uses `Bastion.Server/render.yaml`).
+3. Render auto-generates `JWT__SECRET` and `APIKEY` on first deploy.
+4. Service page → **Environment** → copy the `APIKEY` value. You'll paste it into the Unity setup wizard. Keep `JWT__SECRET` to yourself.
+5. Done. `/health` is the platform health check and also verifies the database; a 1 GB disk holds the SQLite file.
 
-## Path 3: Render (one-click)
+### SQL Server instead of SQLite
 
-1. Fork the repo.
-2. Render dashboard → **New → Blueprint** → point at your fork (uses `Bastion.Server/render.yaml`).
-3. `Jwt:Secret` and `ApiKey` are auto-generated by Render (`generateValue: true`).
-4. Open the service → **Environment** → copy the generated `APIKEY` value. You need it for the Unity setup wizard. Keep `JWT__SECRET` private.
-5. Done. `/health` is the platform health check; a 1GB disk keeps the SQLite file.
-
-## SQL Server instead of SQLite
-
-Config-driven (no code change):
+Switch by configuration only, no code change:
 
 ```json
 { "Database": { "Provider": "SqlServer" },
   "ConnectionStrings": { "SqlServer": "Server=...;Database=bastion;TrustServerCertificate=True" } }
 ```
 
-or env vars `DATABASE__PROVIDER=SqlServer` + `ConnectionStrings__SqlServer=...`. SQLite applies EF migrations on boot; the SQL Server path creates the schema on first boot (schema evolution for SQL Server is on the v2 list).
+or env vars `DATABASE__PROVIDER=SqlServer` plus `ConnectionStrings__SqlServer=...`. With Docker there's a ready profile:
 
-## Unity setup
-
-1. Package Manager → **Add package from git URL** (or from disk): `Packages/com.coderold.bastion`.
-2. Import the **sample** (Package Manager → Samples → Import) — you get a demo scene and a `BastionConfig` asset.
-3. **Window → Bastion → Server Setup**: server URL + API key (from your local `APIKEY` env or the Render dashboard), check health, save.
-4. Open the imported `DemoScene`, press Play: guest sign-in → score submit → top 10 → rank → save round-trip, all logged to the console.
-
-Minimal code:
-
-```csharp
-var config = ...; // your BastionConfig asset
-var client = new BastionClient(config);
-
-var auth = await client.GuestAsync(BastionAuth.GetDeviceId());
-var submit = await client.SubmitAsync("main", score);
-var top = await client.GetTopAsync("main", 10);
-var save = await client.GetAsync<PlayerSave>();
+```bash
+export MSSQL_SA_PASSWORD='YourStr0ng!Passw0rd'
+docker compose --profile mssql up
 ```
 
-Errors surface as `BastionException` with a typed `BastionErrorType`. Minimum Unity version: 2022.3 LTS. The full manual QA checklist is in `Packages/com.coderold.bastion/Samples~/ManualTestChecklist.md`.
+The SQL Server schema is created on first boot. SQLite, by contrast, runs EF migrations on boot, so upgrades are automatic; managed schema evolution for SQL Server is planned for v2.
 
-## Security notes
+## Wire up Unity
 
-- Passwords are BCrypt-hashed; plaintext is never stored or logged.
-- `Jwt:Secret` must be ≥ 32 random chars; `ApiKey` a random value. Both are platform-generated on Render and must be env vars elsewhere.
-- The API key proves "this request came from a build of my game", which is a soft boundary — anyone can extract it from a shipped binary. It blocks casual abuse, not a determined attacker. Never put secrets in the save blob.
-- Each deployment is fully independent; nothing phones home to the maintainers.
+1. Package Manager → **Add package from git URL** (or from disk): `Packages/com.coderold.bastion`.
+2. Import the **sample** (Package Manager → Samples → Import): you get `DemoScene`, `DemoRunner`, and a `BastionConfig` asset.
+3. **Window → Bastion → Server Setup**: enter your server URL and the API key, run the health check, save.
+4. Open `DemoScene` and press Play: guest sign-in, score submit, top 10, rank, and a save round-trip, each logged to the console.
 
-## Known limitations (v1)
+In code:
 
-- Cloud save is one slot per player, last-write-wins — no conflict resolution or versioning.
-- API key is embedded in client builds (soft trust boundary, see above).
-- One deployment = one game; no multi-tenancy, no admin dashboard (Swagger is enough), no payments, no netcode.
+```csharp
+var client = new BastionClient(config);          // your BastionConfig asset
 
-## Development
+var auth   = await client.GuestAsync(BastionAuth.GetDeviceId());
+var submit = await client.SubmitAsync("main", score);
+var top    = await client.GetTopAsync("main", 10);
+var save   = await client.GetAsync<PlayerSave>();
+await client.PutAsync(save);
+```
+
+Failures throw `BastionException` with a typed `BastionErrorType`, so you can branch on "wrong password" versus "server unreachable" in game code.
+
+The manual QA checklist for releases lives at `Packages/com.coderold.bastion/Samples~/ManualTestChecklist.md`, and `scripts/verify-e2e.sh` exercises the running server end to end.
+
+## Security model
+
+- Passwords are BCrypt-hashed; plaintext never touches storage or logs.
+- `Jwt:Secret` is at least 32 random characters; `ApiKey` is a random value. Both are generated by the platform on Render and must come from environment variables anywhere else.
+- The API key proves "this request came from a build of my game" — a soft boundary. Anyone can extract it from a shipped binary, so it stops casual abuse, not a determined attacker. Never put secrets in a save blob; players can read their own.
+- Each deployment is fully independent. Nothing in Bastion phones home.
+
+## Known limitations
+
+- Cloud save is one slot per player, last-write-wins. No versioning, no conflict resolution.
+- The API key is embedded in client builds (see above).
+- One game per deployment. No multi-tenancy, no admin dashboard, no payments, no netcode — on purpose.
+
+## Contributing
 
 ```bash
 dotnet build Bastion.slnx
 dotnet test Bastion.Server.Tests   # WebApplicationFactory + SQLite
 ```
 
-Layout: `Bastion.Server/` (API), `Bastion.Server.Tests/` (integration tests), `Packages/com.coderold.bastion/` (Unity SDK).
+- `Bastion.Server/` — the API
+- `Bastion.Server.Tests/` — integration tests
+- `Packages/com.coderold.bastion/` — the Unity SDK
 
-## License & support
+## License
 
-MIT — see `LICENSE`. If Bastion saved you a week, consider sponsoring via `.github/FUNDING.yml`.
+MIT — see `LICENSE`. If Bastion saved you a week, the sponsor link is in `.github/FUNDING.yml`.
