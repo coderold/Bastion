@@ -27,8 +27,24 @@ if (builder.Configuration["ApiKey"] is { } apiKey && apiKey == placeholderApiKey
         "Set it via configuration or the APIKEY environment variable.");
 }
 
+// Database provider: "Sqlite" (default) or "SqlServer".
+var provider = builder.Configuration["Database:Provider"] ?? "Sqlite";
+var useSqlServer = string.Equals(provider, "SqlServer", StringComparison.OrdinalIgnoreCase);
+
 builder.Services.AddDbContext<BastionDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+{
+    if (useSqlServer)
+    {
+        var cs = builder.Configuration.GetConnectionString("SqlServer");
+        if (string.IsNullOrEmpty(cs))
+            throw new InvalidOperationException("Database:Provider=SqlServer requires a SqlServer connection string.");
+        options.UseSqlServer(cs);
+    }
+    else
+    {
+        options.UseSqlite(builder.Configuration.GetConnectionString("Default"));
+    }
+});
 
 builder.Services.AddSingleton<ITokenService, TokenService>();
 
@@ -85,11 +101,16 @@ app.UseMiddleware<ApiKeyMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Apply pending migrations on boot (dev + single-instance deploys).
+// Apply the schema on boot (dev + single-instance deploys).
+// SQLite: apply EF migrations. SQL Server: create the schema if missing
+// (single-provider migrations would collide in one assembly; documented in README).
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BastionDbContext>();
-    await db.Database.MigrateAsync();
+    if (useSqlServer)
+        await db.Database.EnsureCreatedAsync();
+    else
+        await db.Database.MigrateAsync();
 }
 
 app.MapAuthEndpoints();

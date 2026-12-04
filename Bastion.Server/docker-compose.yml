@@ -1,0 +1,32 @@
+# Local stack: the Bastion server on SQLite by default.
+# Switch to SQL Server with: DATABASE__PROVIDER=SqlServer + the mssql profile below.
+services:
+  bastion:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      JWT__SECRET: ${JWT_SECRET:?generate one, e.g. openssl rand -hex 24}
+      APIKEY: ${APIKEY:?generate one, e.g. openssl rand -hex 24}
+      # SQLite file inside the mounted volume.
+      ConnectionStrings__Default: "Data Source=/app/data/bastion.db"
+    volumes:
+      - bastion-data:/app/data
+
+  # Optional SQL Server backend (Task 4 verification):
+  #   docker compose --profile mssql up
+  # then set DATABASE__PROVIDER=SqlServer and
+  # ConnectionStrings__SqlServer=... in the bastion service above.
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    profiles: ["mssql"]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?needs 8+ chars incl. upper/lower/digit/symbol}"
+      MSSQL_PID: Developer
+    ports:
+      - "1433:1433"
+
+volumes:
+  bastion-data:

@@ -1,0 +1,30 @@
+# Render blueprint: one-click deploy of your own Bastion instance.
+# Dashboard > New > Blueprint > point at your fork of this repo.
+services:
+  - type: web
+    name: bastion
+    runtime: docker
+    dockerfilePath: ./Bastion.Server/Dockerfile
+    dockerContext: ./Bastion.Server
+    plan: starter
+    healthCheckPath: /health
+    # SQLite file on a persistent disk (mounted at /app/data inside the container).
+    disk:
+      name: bastion-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      # Randomly generated on first deploy, never shown in the repo.
+      - key: JWT__SECRET
+        generateValue: true
+      - key: APIKEY
+        generateValue: true
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Default
+        value: Data Source=/app/data/bastion.db
+      # To use SQL Server instead: set Database__Provider=SqlServer,
+      # remove the disk, and add a Render SQL Server (or external) database,
+      # then set ConnectionStrings__SqlServer to its connection string.
+      - key: DATABASE__PROVIDER
+        value: Sqlite
