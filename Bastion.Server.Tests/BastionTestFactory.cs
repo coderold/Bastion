@@ -1,9 +1,6 @@
-using Bastion.Server.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Bastion.Server.Tests;
 
@@ -31,9 +28,8 @@ public class BastionTestFactory : WebApplicationFactory<Program>
         });
         builder.ConfigureServices(services =>
         {
-            using var scope = services.BuildServiceProvider().CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<BastionDbContext>();
-            db.Database.EnsureCreated();
+            // Schema is created by Program's MigrateAsync on the fresh temp
+            // SQLite file; nothing to pre-create here.
         });
     }
 
