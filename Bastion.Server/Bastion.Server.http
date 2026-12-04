@@ -1,5 +1,6 @@
 @Bastion.Server_HostAddress = http://localhost:5258
 @ApiKey = b0a122f924ed252adea643439edba95b882779996c264b63
+@Token = PASTE_TOKEN_FROM_REGISTER_OR_LOGIN
 
 ### Health (no API key)
 GET {{Bastion.Server_HostAddress}}/health
@@ -33,5 +34,42 @@ Content-Type: application/json
 {
   "deviceId": "my-device-123"
 }
+
+### Submit score (only overwrites if higher)
+POST {{Bastion.Server_HostAddress}}/api/leaderboard/main/submit
+X-Api-Key: {{ApiKey}}
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "score": 1500
+}
+
+### Top 10
+GET {{Bastion.Server_HostAddress}}/api/leaderboard/main/top?count=10
+X-Api-Key: {{ApiKey}}
+Authorization: Bearer {{Token}}
+
+### My rank
+GET {{Bastion.Server_HostAddress}}/api/leaderboard/main/rank
+X-Api-Key: {{ApiKey}}
+Authorization: Bearer {{Token}}
+
+### Put save (any JSON, max 1MB)
+PUT {{Bastion.Server_HostAddress}}/api/save
+X-Api-Key: {{ApiKey}}
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "level": 7,
+  "coins": 250,
+  "inventory": ["sword", "potion"]
+}
+
+### Get save (404 if none yet)
+GET {{Bastion.Server_HostAddress}}/api/save
+X-Api-Key: {{ApiKey}}
+Authorization: Bearer {{Token}}
 
 ###

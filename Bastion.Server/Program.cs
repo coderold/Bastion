@@ -93,6 +93,8 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.MapAuthEndpoints();
+app.MapLeaderboardEndpoints();
+app.MapSaveEndpoints();
 
 // Health: used by deployment platforms and the Unity setup wizard.
 // No API key required, verifies the database connection too.
