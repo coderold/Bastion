@@ -37,7 +37,8 @@ R=$(body -X POST $URL/api/auth/register -H "X-Api-Key: $KEY" -H "Content-Type: a
      -d '{"email":"p1@example.com","password":"supersecret1","displayName":"Player One"}')
 TOKEN=$(echo "$R" | grep -o '"token":"[^"]*' | cut -d'"' -f4)
 check "register returns token" 1 $([[ -n "$TOKEN" ]] && echo 1)
-check "register status 200" 200 "$(code -X POST $URL/api/auth/register -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"email":"p1@example.com","password":"supersecret1"}')"
+check "register (new email) 200" 200 "$(code -X POST $URL/api/auth/register -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"email":"p2@example.com","password":"supersecret1"}')"
+check "register (duplicate email) 409" 409 "$(code -X POST $URL/api/auth/register -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"email":"p1@example.com","password":"supersecret1"}')"
 G1=$(body -X POST $URL/api/auth/guest -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"deviceId":"dev-a"}')
 G2=$(body -X POST $URL/api/auth/guest -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"deviceId":"dev-a"}')
 U1=$(echo "$G1" | grep -o '"userId":"[^"]*' | cut -d'"' -f4)
@@ -63,8 +64,11 @@ check "save put 200" 200 "$(code -X PUT $URL/api/save -H "X-Api-Key: $KEY" -H "A
 check "save get roundtrip" 1 $(body $URL/api/save -H "X-Api-Key: $KEY" -H "Authorization: Bearer $TOKEN" | grep -q '"coins":250' && echo 1)
 S2TOK=$(body -X POST $URL/api/auth/guest -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"deviceId":"dev-b"}' | grep -o '"token":"[^"]*' | cut -d'"' -f4)
 check "fresh player save -> 404" 404 "$(code $URL/api/save -H "X-Api-Key: $KEY" -H "Authorization: Bearer $S2TOK")"
-BIG=$(python3 -c "import json;print(json.dumps({'blob':'x'*1100000}))" 2>/dev/null || echo '{"blob":"placeholder"}')
-check "save >1MB -> 413" 413 "$(code -X PUT $URL/api/save -H "X-Api-Key: $KEY" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "$BIG")"
+BIGFILE=$(mktemp)
+python3 -c "import json,sys;sys.stdout.write(json.dumps({'blob':'x'*1100000}))" > "$BIGFILE" 2>/dev/null \
+  || printf '{"blob":"%s"}' "$(head -c 1100000 /dev/zero | tr '\0' 'x')" > "$BIGFILE"
+check "save >1MB -> 413" 413 "$(code -X PUT $URL/api/save -H "X-Api-Key: $KEY" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data-binary @"$BIGFILE")"
+rm -f "$BIGFILE"
 check "bad json -> 400" 400 "$(code -X PUT $URL/api/save -H "X-Api-Key: $KEY" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d 'not-json')"
 
 pkill -f "Bastion.Server" 2>/dev/null
