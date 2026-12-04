@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -11,23 +11,6 @@ namespace Bastion.Server.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "Users",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    Email = table.Column<string>(type: "TEXT", nullable: true),
-                    PasswordHash = table.Column<string>(type: "TEXT", nullable: true),
-                    DeviceId = table.Column<string>(type: "TEXT", nullable: true),
-                    DisplayName = table.Column<string>(type: "TEXT", nullable: false),
-                    IsGuest = table.Column<bool>(type: "INTEGER", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Users", x => x.Id);
-                });
-
             migrationBuilder.CreateTable(
                 name: "LeaderboardEntries",
                 columns: table => new
@@ -57,6 +40,41 @@ namespace Bastion.Server.Migrations
                     table.PrimaryKey("PK_SaveSlots", x => x.Id);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Email = table.Column<string>(type: "TEXT", nullable: true),
+                    PasswordHash = table.Column<string>(type: "TEXT", nullable: true),
+                    DeviceId = table.Column<string>(type: "TEXT", nullable: true),
+                    DisplayName = table.Column<string>(type: "TEXT", nullable: false),
+                    IsGuest = table.Column<bool>(type: "INTEGER", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.Id);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LeaderboardEntries_BoardId_Score",
+                table: "LeaderboardEntries",
+                columns: new[] { "BoardId", "Score" },
+                descending: new[] { false, true });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LeaderboardEntries_UserId_BoardId",
+                table: "LeaderboardEntries",
+                columns: new[] { "UserId", "BoardId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SaveSlots_UserId",
+                table: "SaveSlots",
+                column: "UserId",
+                unique: true);
+
             migrationBuilder.CreateIndex(
                 name: "IX_Users_DeviceId",
                 table: "Users",
@@ -70,33 +88,16 @@ namespace Bastion.Server.Migrations
                 column: "Email",
                 unique: true,
                 filter: "[Email] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_LeaderboardEntries_BoardId_Score",
-                table: "LeaderboardEntries",
-                columns: new[] { "BoardId", "Score" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_LeaderboardEntries_UserId_BoardId",
-                table: "LeaderboardEntries",
-                columns: new[] { "UserId", "BoardId" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SaveSlots_UserId",
-                table: "SaveSlots",
-                column: "UserId",
-                unique: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "SaveSlots");
+                name: "LeaderboardEntries");
 
             migrationBuilder.DropTable(
-                name: "LeaderboardEntries");
+                name: "SaveSlots");
 
             migrationBuilder.DropTable(
                 name: "Users");
