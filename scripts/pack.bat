@@ -33,7 +33,22 @@ echo Unknown argument: %~1
 exit /b 1
 :done_args
 
-if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
+:: Clean dist folder
+echo Cleaning dist folder...
+if exist "%OUT_DIR%" (
+    rmdir /s /q "%OUT_DIR%"
+)
+mkdir "%OUT_DIR%"
+echo.
+
+:: Pull latest changes
+echo Pulling latest changes from git...
+git pull
+if errorlevel 1 (
+    echo ERROR: git pull failed
+    exit /b 1
+)
+echo.
 
 :: Read version from package.json
 for /f "delims=" %%v in ('node -p "require('%PACKAGE_DIR:\=/%/package.json').version"') do set "VERSION=%%v"
@@ -57,9 +72,21 @@ if not exist "%OUT_DIR%\%EXPECTED%" (
     exit /b 1
 )
 
+:: Extract the tarball
+echo Extracting tarball...
+cd /d "%OUT_DIR%"
+tar -xzf "%EXPECTED%"
+if errorlevel 1 (
+    echo ERROR: failed to extract tarball
+    exit /b 1
+)
+echo Extracted to: %OUT_DIR%\package
+echo.
+
 echo Done.
 echo.
-echo   %OUT_DIR%\%EXPECTED%
+echo   Tarball : %OUT_DIR%\%EXPECTED%
+echo   Extracted : %OUT_DIR%\package
 echo.
 echo Next steps:
 echo   1. Validate: import via Unity Package Manager ^> Add package from tarball
