@@ -67,6 +67,18 @@ namespace Bastion.Samples
         private static readonly Color C_INPUT_BG   = new Color(0.07f, 0.08f, 0.10f);
         private static readonly Color C_DIVIDER    = new Color(0.20f, 0.22f, 0.28f);
 
+        // ── Font cache ────────────────────────────────────────────────────
+        private static Font _defaultFont;
+        private static Font DefaultFont
+        {
+            get
+            {
+                if (_defaultFont == null)
+                    _defaultFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                return _defaultFont;
+            }
+        }
+
         // ════════════════════════════════════════════════════════════════
         // Unity lifecycle
         // ════════════════════════════════════════════════════════════════
@@ -472,6 +484,7 @@ namespace Bastion.Samples
             var go = new GameObject(name, typeof(RectTransform), typeof(Text));
             go.transform.SetParent(parent.transform, false);
             var t = go.GetComponent<Text>();
+            t.font      = DefaultFont;
             t.text      = text;
             t.fontSize  = size;
             t.fontStyle = style;
@@ -514,6 +527,7 @@ namespace Bastion.Samples
             var txt = new GameObject("Label", typeof(RectTransform), typeof(Text));
             txt.transform.SetParent(go.transform, false);
             var t = txt.GetComponent<Text>();
+            t.font      = DefaultFont;
             t.text      = label;
             t.fontSize  = 11;
             t.fontStyle = FontStyle.Bold;
@@ -574,6 +588,7 @@ namespace Bastion.Samples
             var txt = new GameObject("Label", typeof(RectTransform), typeof(Text));
             txt.transform.SetParent(go.transform, false);
             var t = txt.GetComponent<Text>();
+            t.font      = DefaultFont;
             t.text      = label;
             t.fontSize  = 11;
             t.fontStyle = FontStyle.Bold;
@@ -606,6 +621,7 @@ namespace Bastion.Samples
             var ph = new GameObject("Placeholder", typeof(RectTransform), typeof(Text));
             ph.transform.SetParent(go.transform, false);
             var pht = ph.GetComponent<Text>();
+            pht.font      = DefaultFont;
             pht.text      = placeholder;
             pht.fontSize  = 10;
             pht.fontStyle = FontStyle.Italic;
@@ -620,6 +636,7 @@ namespace Bastion.Samples
             var tx = new GameObject("Text", typeof(RectTransform), typeof(Text));
             tx.transform.SetParent(go.transform, false);
             var txt = tx.GetComponent<Text>();
+            txt.font      = DefaultFont;
             txt.fontSize  = 10;
             txt.color     = C_TEXT;
             txt.alignment = TextAnchor.MiddleLeft;
@@ -661,6 +678,7 @@ namespace Bastion.Samples
             var go = new GameObject("Section_" + text, typeof(RectTransform), typeof(Text));
             go.transform.SetParent(parent.transform, false);
             var t = go.GetComponent<Text>();
+            t.font      = DefaultFont;
             t.text      = text;
             t.fontSize  = 9;
             t.fontStyle = FontStyle.Bold;
