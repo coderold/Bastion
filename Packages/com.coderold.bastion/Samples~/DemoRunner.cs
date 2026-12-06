@@ -73,9 +73,23 @@ namespace Bastion.Samples
 
         private void Start()
         {
+            EnsureEventSystem();
             BuildUI();
             SetButtonsInteractable(false);
             Log("Press  Check Health  to begin.", C_SUBTEXT);
+        }
+
+        private void EnsureEventSystem()
+        {
+            // Check if EventSystem already exists
+            if (UnityEngine.EventSystems.EventSystem.current != null)
+                return;
+
+            // Create EventSystem if missing
+            var esGO = new GameObject("EventSystem");
+            esGO.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            esGO.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            Debug.Log("[Bastion] Created EventSystem — UI input is now active.");
         }
 
         // ════════════════════════════════════════════════════════════════
