@@ -490,3 +490,6 @@ $RECYCLE.BIN/
 # Unity packages (Bastion SDK) — must not be caught by the NuGet Packages rule
 !Packages/
 !Packages/**
+
+# Release tarballs
+dist/
