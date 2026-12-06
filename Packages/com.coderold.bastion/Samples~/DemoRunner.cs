@@ -74,7 +74,7 @@ namespace Bastion.Samples
             get
             {
                 if (_defaultFont == null)
-                    _defaultFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                    _defaultFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 return _defaultFont;
             }
         }
