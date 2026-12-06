@@ -43,4 +43,6 @@ The server is a separate ASP.NET Core application you deploy yourself. Full depl
 
 ## License
 
-MIT — see `LICENSE.md`.
+The Unity Asset Store distribution of this package is governed by the [Unity Asset Store EULA](https://unity.com/legal/as-terms).
+
+The server-side source code on [GitHub](https://github.com/coderold/Bastion) is MIT licensed.

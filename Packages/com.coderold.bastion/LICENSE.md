@@ -1,3 +1,20 @@
+# License
+
+## Unity Asset Store Distribution
+
+Copies of this package obtained through the Unity Asset Store are governed by the
+**Unity Asset Store End User License Agreement (EULA)**:
+https://unity.com/legal/as-terms
+
+You may use this package in your Unity projects subject to the terms of that agreement.
+
+## Source Code (GitHub)
+
+The server-side source code available at https://github.com/coderold/Bastion is
+licensed under the MIT License:
+
+---
+
 MIT License
 
 Copyright (c) 2026 coderold

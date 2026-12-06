@@ -5,7 +5,7 @@
   "unity": "2022.3",
   "description": "A self-hosted backend for your Unity game: player accounts, a leaderboard, and cloud save. Host it yourself on Render, Docker, or locally — no third-party service, no telemetry, no per-user fees. Includes a guided setup wizard so you're connected in under five minutes.",
   "keywords": ["backend", "auth", "leaderboard", "cloud-save", "networking", "self-hosted"],
-  "license": "MIT",
+  "license": "See LICENSE.md",
   "author": {
     "name": "coderold",
     "url": "https://github.com/coderold"
