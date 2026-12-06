@@ -6,11 +6,32 @@ namespace Bastion
     /// <summary>Leaderboard submissions and queries. Requires a signed-in player.</summary>
     public static class BastionLeaderboard
     {
-        public sealed record SubmitResult(bool Improved, long BestScore);
-        public sealed record LeaderboardRow(string DisplayName, long Score);
-        public sealed record RankResult(int Rank, long Score);
+        public sealed class SubmitResult
+        {
+            public bool Improved { get; }
+            public long BestScore { get; }
+            public SubmitResult(bool improved, long bestScore) { Improved = improved; BestScore = bestScore; }
+        }
 
-        private sealed record SubmitScoreRequest(long Score);
+        public sealed class LeaderboardRow
+        {
+            public string DisplayName { get; }
+            public long Score { get; }
+            public LeaderboardRow(string displayName, long score) { DisplayName = displayName; Score = score; }
+        }
+
+        public sealed class RankResult
+        {
+            public int Rank { get; }
+            public long Score { get; }
+            public RankResult(int rank, long score) { Rank = rank; Score = score; }
+        }
+
+        private sealed class SubmitScoreRequest
+        {
+            public long Score { get; }
+            public SubmitScoreRequest(long score) { Score = score; }
+        }
 
         /// <summary>Submits a score. The server only overwrites the stored score if it is higher.</summary>
         public static Task<SubmitResult> SubmitAsync(this BastionClient client,

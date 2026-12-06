@@ -6,6 +6,12 @@ namespace Bastion
     /// <summary>Cloud save: one JSON slot per player. Last write wins (v1 limitation).</summary>
     public static class BastionSave
     {
+        private sealed class SavedAck
+        {
+            public bool Saved { get; }
+            public SavedAck(bool saved) { Saved = saved; }
+        }
+
         /// <summary>Uploads a serializable object as the player's save. Max 1MB after serialization.</summary>
         public static Task PutAsync<T>(this BastionClient client, T data)
         {
@@ -19,15 +25,15 @@ namespace Bastion
             return client.SendForJsonAsync<SavedAck>("PUT", "/api/save", json, requiresAuth: true);
         }
 
-        /// <summary>Downloads the player's save and deserializes it. Null when no save exists yet.</summary>
-        public static async Task<T?> GetAsync<T>(this BastionClient client)
+        /// <summary>Downloads the player's save and deserializes it. Returns default when no save exists yet.</summary>
+        public static async Task<T> GetAsync<T>(this BastionClient client)
         {
             var json = await GetJsonAsync(client);
-            return json is null ? default : JsonConvert.DeserializeObject<T>(json);
+            return json == null ? default(T) : JsonConvert.DeserializeObject<T>(json);
         }
 
-        /// <summary>Downloads the raw save JSON. Null when no save exists yet.</summary>
-        public static async Task<string?> GetJsonAsync(this BastionClient client)
+        /// <summary>Downloads the raw save JSON. Returns null when no save exists yet.</summary>
+        public static async Task<string> GetJsonAsync(this BastionClient client)
         {
             var response = await client.SendAsync("GET", "/api/save", null, requiresAuth: true);
             if (response.StatusCode == 404)
@@ -38,7 +44,5 @@ namespace Bastion
 
             return response.Body;
         }
-
-        private sealed record SavedAck(bool Saved);
     }
 }

@@ -6,16 +6,43 @@ namespace Bastion
     /// <summary>Auth flows. Successful calls store the token on the client automatically.</summary>
     public static class BastionAuth
     {
-        public sealed record AuthResult(string Token, Guid UserId);
+        public sealed class AuthResult
+        {
+            public string Token { get; }
+            public Guid UserId { get; }
+            public AuthResult(string token, Guid userId) { Token = token; UserId = userId; }
+        }
 
-        private sealed record RegisterRequest(string Email, string Password, string? DisplayName);
-        private sealed record LoginRequest(string Email, string Password);
-        private sealed record GuestRequest(string DeviceId);
+        private sealed class RegisterRequest
+        {
+            public string Email { get; }
+            public string Password { get; }
+            public string DisplayName { get; }
+            public RegisterRequest(string email, string password, string displayName) { Email = email; Password = password; DisplayName = displayName; }
+        }
 
-        private sealed record AuthResponse(string Token, Guid UserId);
+        private sealed class LoginRequest
+        {
+            public string Email { get; }
+            public string Password { get; }
+            public LoginRequest(string email, string password) { Email = email; Password = password; }
+        }
+
+        private sealed class GuestRequest
+        {
+            public string DeviceId { get; }
+            public GuestRequest(string deviceId) { DeviceId = deviceId; }
+        }
+
+        private sealed class AuthResponse
+        {
+            public string Token { get; }
+            public Guid UserId { get; }
+            public AuthResponse(string token, Guid userId) { Token = token; UserId = userId; }
+        }
 
         public static Task<AuthResult> RegisterAsync(this BastionClient client,
-            string email, string password, string? displayName = null)
+            string email, string password, string displayName = null)
         {
             if (string.IsNullOrWhiteSpace(email))
                 throw new ArgumentException("Email is required.", nameof(email));
