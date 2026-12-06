@@ -1,41 +1,43 @@
-# Bastion Unity Package — Manual Test Checklist
+# Bastion — Manual Test Checklist
 
-This project is developed without a Unity Editor, so the package is validated by
-review. Run this checklist in Unity 2022.3 LTS or newer when you first import it.
+Run this checklist in Unity 2022.3 LTS or newer after importing the package.
 
 ## Setup
 
-1. Start the server locally (`Bastion.Server`, see root README) or use your deployed URL.
-2. In Unity: Package Manager > Add package from git URL / disk > this repo's
-   `Packages/com.coderold.bastion` folder.
-3. Import the sample (Package Manager > Samples > Import).
-4. Open `Window > Bastion > Server Setup`, paste the server URL and the API key
-   (the same value the server was started with), click **Check Server Health**
-   (expect "healthy"), then **Create / Update Config Asset**.
-5. Open the imported `DemoScene` from the sample.
-6. Press Play.
+1. Install the package via Package Manager (git URL, disk, or `.tgz`).
+2. Open **Window → Bastion → Setup** and complete all three wizard steps:
+   - **Step 1 — Deploy**: follow the Render, Docker, or Local instructions.
+   - **Step 2 — Connect**: paste your server URL and API key, click Check Health.
+   - **Step 3 — Ready**: confirm the config asset was created.
+3. In Package Manager → Bastion → Samples, import **Quick Start Demo**.
+4. Open `DemoScene` from the imported sample folder.
+5. Press Play.
 
 ## Expected console output (in order)
 
-- `[Bastion] Connecting to http://localhost:5258 ...`
-- `[Bastion] Server healthy.`
-- `[Bastion] Signed in as guest <guid>.`
-- `[Bastion] Submitted <score>. Improved: <true/false>, best: <n>.`
-- `[Bastion] Top <n> on 'main':` followed by one line per entry.
-- `[Bastion] Your rank: <n> (score <n>).`
-- `[Bastion] Save loaded: level 7, 250 coins.`
-- `[Bastion] Demo complete.`
+```
+[Bastion] Connecting to <your server url> ...
+[Bastion] Server healthy.
+[Bastion] Signed in as guest <guid>.
+[Bastion] Submitted <score>. Improved: <true/false>, best: <n>.
+[Bastion] Top <n> on 'main': (followed by one line per entry)
+[Bastion] Your rank: <n> (score <n>).
+[Bastion] Save loaded: level 7, 250 coins.
+[Bastion] Demo complete.
+```
 
 ## Regression checks
 
-- Stop the server, press Play: expect a red network-error exception from BastionException (Network).
-- Run Play twice: the guest userId stays the same (device id is persisted), and
-  the second run's `Improved` depends on whether the new random score beat the old one.
-- Put a >1MB JSON via `client.PutJsonAsync`: expect a 413 BastionException (PayloadTooLarge).
-- Call `GetRankAsync` on a board you never submitted to: expect a 404 BastionException (NotFound).
+- **Network error**: stop the server, press Play → expect a red `BastionException` with `BastionErrorType.Network`.
+- **Persistent guest**: press Play twice → the guest `UserId` is the same both runs. `Improved` on the second run depends on whether the new random score beat the previous best.
+- **Not found**: call `GetRankAsync` on a board name you have never submitted to → expect `BastionException` with `BastionErrorType.NotFound`.
+
+## Wizard checks
+
+- Delete `Assets/BastionConfig.asset`, reopen Unity → wizard opens automatically on domain reload.
+- Complete the wizard → config asset is recreated at `Assets/BastionConfig.asset`.
+- Open `DemoRunner` in the Inspector with no config dragged in → field shows "(auto)" tooltip; pressing Play still works because `FindConfig()` locates the asset.
 
 ## Compile-time sanity
 
-If the runtime asmdef fails to resolve Newtonsoft, make sure
-`com.unity.nuget.newtonsoft-json` (3.2.1+) is installed; the package declares it
-as a UPM dependency.
+If the runtime assembly fails to resolve Newtonsoft, confirm `com.unity.nuget.newtonsoft-json` (3.2.1+) is listed under In Project in Package Manager. The package declares it as a UPM dependency and Unity should install it automatically.
