@@ -112,6 +112,18 @@ namespace Bastion
             return tcs.Task;
         }
 
-        public readonly record struct HttpResponse(long StatusCode, string Body, bool IsSuccess);
+        public readonly struct HttpResponse
+        {
+            public long StatusCode { get; }
+            public string Body { get; }
+            public bool IsSuccess { get; }
+
+            public HttpResponse(long statusCode, string body, bool isSuccess)
+            {
+                StatusCode = statusCode;
+                Body = body;
+                IsSuccess = isSuccess;
+            }
+        }
     }
 }
