@@ -197,7 +197,7 @@ namespace Bastion.Editor
             DrawNumberedStep("1", "Clone the repository and open a terminal inside Bastion.Server/.");
 
             DrawNumberedStep("2", "Generate secrets and start the container:",
-                copyCommand: "export JWT_SECRET=$(openssl rand -hex 24)\nexport APIKEY=$(openssl rand -hex 24)\ndocker compose up -d");
+                copyCommand: "export JWT_SECRET=$(openssl rand -hex 24)\nexport APIKEY=$(openssl rand -hex 24)\necho \"Your APIKEY is: $APIKEY\"\ndocker compose up -d");
 
             DrawNumberedStep("3", "Check the server is running:",
                 copyCommand: "curl http://localhost:8080/health");
@@ -217,11 +217,11 @@ namespace Bastion.Editor
             DrawNumberedStep("1", "Install the .NET 10 SDK if you haven't already.",
                 "Download .NET 10", "https://dotnet.microsoft.com/download/dotnet/10.0");
 
-            DrawNumberedStep("2", "Clone the repo and run:",
-                copyCommand: "cd Bastion/Bastion.Server\nexport JWT__SECRET=$(openssl rand -hex 24)\nexport APIKEY=$(openssl rand -hex 24)\ndotnet run");
+            DrawNumberedStep("2", "Clone the repo, generate secrets, and start the server:",
+                copyCommand: "cd Bastion/Bastion.Server\nexport JWT__SECRET=$(openssl rand -hex 24)\nexport APIKEY=$(openssl rand -hex 24)\necho \"Your APIKEY is: $APIKEY\"\ndotnet run");
 
-            DrawNumberedStep("3", "The server starts on http://localhost:5258.\n" +
-                "Your APIKEY is the value you exported above.");
+            DrawNumberedStep("3", "The terminal will print  Your APIKEY is: <value>  — that value goes in the API Key field on the next step.\n" +
+                "The server starts on http://localhost:5258.");
 
             GUILayout.Space(4);
             EditorGUILayout.HelpBox("Local mode is for development only — the server stops when your terminal closes.", MessageType.Warning);
@@ -243,6 +243,26 @@ namespace Bastion.Editor
             EditorGUILayout.LabelField("Server URL", EditorStyles.boldLabel);
             _serverUrl = EditorGUILayout.TextField(_serverUrl);
             EditorPrefs.SetString(PrefUrl, _serverUrl);
+
+            if (!string.IsNullOrEmpty(_serverUrl) && _serverUrl != "https://")
+            {
+                var isHttp  = _serverUrl.StartsWith("http://");
+                var isHttps = _serverUrl.StartsWith("https://");
+                if (isHttp)
+                    EditorGUILayout.HelpBox(
+                        "⚠  This URL uses http:// (unencrypted). That's fine for local testing, " +
+                        "but make sure your server is actually running without TLS. " +
+                        "Production deployments on Render use https://.",
+                        MessageType.Warning);
+                else if (isHttps)
+                    EditorGUILayout.HelpBox(
+                        "✓  Using https:// — correct for Render and other hosted deployments.",
+                        MessageType.None);
+                else
+                    EditorGUILayout.HelpBox(
+                        "URL should start with http:// or https://",
+                        MessageType.Error);
+            }
 
             GUILayout.Space(6);
 
