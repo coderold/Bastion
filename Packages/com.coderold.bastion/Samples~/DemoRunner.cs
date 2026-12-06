@@ -419,7 +419,7 @@ namespace Bastion.Samples
             _logText.color                     = C_TEXT;
             _logText.supportRichText           = true;
             _logText.horizontalOverflow        = HorizontalWrapMode.Wrap;
-            _logText.verticalOverflow          = VerticalOverflow.Overflow;
+            _logText.verticalOverflow          = VerticalWrapMode.Overflow;
             var logFitter = logScroll.content.gameObject.AddComponent<ContentSizeFitter>();
             logFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
