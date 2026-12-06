@@ -1,6 +1,6 @@
 # Bastion
 
-A free backend you host yourself for your Unity game: **accounts, a leaderboard, and cloud save**. No central service, no telemetry, no accounts with us. You run the server, you own the data, one deployment serves one game.
+A backend you host yourself for your Unity game: **accounts, a leaderboard, and cloud save**. No central service, no telemetry, no accounts with us. You run the server, you own the data, one deployment serves one game.
 
 ```
 Unity game  ──X-Api-Key──▶  your Bastion server  ──▶  SQLite or SQL Server
