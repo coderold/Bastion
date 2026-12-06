@@ -1,3 +1,5 @@
+![Bastion](public/bastion-header.png)
+
 # Bastion
 
 A self-hosted backend for Unity games. Player accounts, a leaderboard, and cloud save — all in one package, running on your own server.
