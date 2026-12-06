@@ -1,12 +1,26 @@
 {
   "name": "com.coderold.bastion",
-  "displayName": "Bastion Unity SDK",
+  "displayName": "Bastion",
   "version": "0.1.0",
   "unity": "2022.3",
-  "description": "Client SDK for Bastion, a self-hostable auth / leaderboard / cloud-save backend for Unity.",
-  "keywords": ["backend", "auth", "leaderboard", "cloud-save", "networking"],
+  "description": "A self-hosted backend for your Unity game: player accounts, a leaderboard, and cloud save. Host it yourself on Render, Docker, or locally — no third-party service, no telemetry, no per-user fees. Includes a guided setup wizard so you're connected in under five minutes.",
+  "keywords": ["backend", "auth", "leaderboard", "cloud-save", "networking", "self-hosted"],
   "license": "MIT",
+  "author": {
+    "name": "coderold",
+    "url": "https://github.com/coderold"
+  },
+  "documentationUrl": "https://github.com/coderold/Bastion#readme",
+  "changelogUrl": "https://github.com/coderold/Bastion/blob/master/Packages/com.coderold.bastion/CHANGELOG.md",
+  "licensesUrl": "https://github.com/coderold/Bastion/blob/master/Packages/com.coderold.bastion/LICENSE.md",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.1"
-  }
+  },
+  "samples": [
+    {
+      "displayName": "Quick Start Demo",
+      "description": "A demo scene that signs in as a guest, submits a leaderboard score, reads the top 10, and round-trips a cloud save. Run the setup wizard first (Window > Bastion > Setup), then open DemoScene and press Play.",
+      "path": "Samples~"
+    }
+  ]
 }
